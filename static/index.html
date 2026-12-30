@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151617">
+  <title>Traffic Density Command Center</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23151617'/><path d='M16 4v7M16 13v7M16 22v7' stroke='%23fac83c' stroke-width='4'/></svg>">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <h1 class="brand"><a href="/">Traffic Density<span class="long"> Command Center</span></a></h1>
+  <span class="status" id="status" role="status">Connecting</span>
+  <nav class="nav" aria-label="Pages"><a href="/" aria-current="page">Dashboard</a><a href="/settings">Settings</a></nav>
+</div></header>
+<main>
+  <p class="notice" id="notice" role="alert" hidden></p>
+  <div class="dash">
+    <section class="panel video" aria-label="Live video">
+      <div class="stage" id="stage"><img id="feed" src="/api/video_feed" alt="Road camera with detected vehicles outlined"><p id="stage-msg">Waiting for video</p></div>
+      <div class="bar">
+        <span class="grow small muted" id="source">&nbsp;</span>
+        <span class="small muted" id="perf"></span>
+        <button class="btn" id="btn-full" type="button">Full screen</button>
+        <a class="btn" href="/api/snapshot" download="traffic-snapshot.jpg">Save image</a>
+      </div>
+    </section>
+
+    <div class="side">
+      <section class="panel cong">
+        <h2>Congestion</h2>
+        <p class="level num" id="level">–</p>
+        <p><span id="active">0</span> <span class="muted">in view now</span></p>
+        <div class="scale"><div class="track"><i id="z-low" style="background:var(--low)"></i><i id="z-med" style="background:var(--medium)"></i><i id="z-high" style="background:var(--high)"></i><b id="needle"></b></div>
+        <div class="ticks"><span id="t-low"></span><span id="t-high"></span></div></div>
+      </section>
+      <section class="panel">
+        <div class="head"><h2>Signals</h2><span class="small muted" id="sig-mode"></span></div>
+        <div class="roads">
+          <div class="road"><div class="lamps" id="lamp-a"><i></i><i></i><i></i></div><div><span class="muted small">Main road</span><strong id="state-a">–</strong></div></div>
+          <div class="road"><div class="lamps" id="lamp-b"><i></i><i></i><i></i></div><div><span class="muted small">Side road</span><strong id="state-b">–</strong></div></div>
+        </div>
+        <div class="seg" role="group" aria-label="Signal control">
+          <button type="button" id="sig-auto">Automatic</button><button type="button" id="sig-a">Hold main</button><button type="button" id="sig-b">Hold side</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel facts" aria-label="Totals"><dl>
+      <div><dt>Vehicles counted</dt><dd class="num" id="total">0</dd></div>
+      <div><dt id="lab-in">Towards camera</dt><dd class="num" id="in">0</dd></div>
+      <div><dt id="lab-out">Away from camera</dt><dd class="num" id="out">0</dd></div>
+      <div><dt>Average speed</dt><dd class="num"><span id="speed">–</span> <small>km/h</small></dd></div>
+      <div><dt>Violations</dt><dd class="num" id="viol">0</dd></div>
+    </dl></section>
+
+    <section class="panel history">
+      <div class="head"><h2>Vehicles in view, last 3 minutes</h2>
+        <div class="key"><span style="--c:var(--low)">Low</span><span style="--c:var(--medium)">Medium</span><span style="--c:var(--high)">High</span></div></div>
+      <canvas id="chart" role="img" aria-label="Vehicles in view over the last three minutes"></canvas>
+    </section>
+
+    <section class="panel types"><div class="head"><h2>Counted by type</h2><button class="btn" id="btn-reset" type="button">Reset counts</button></div><ul id="types"></ul></section>
+
+    <section class="panel viol">
+      <div class="head"><h2>Violations</h2><div class="row"><a class="btn" href="/api/violations.csv" download>Export CSV</a><button class="btn" id="btn-clear" type="button">Clear</button></div></div>
+      <ul class="vlist" id="vlist"></ul>
+      <p class="empty" id="vempty">No violations recorded.</p>
+    </section>
+  </div>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script src="/static/common.js"></script>
+<script src="/static/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+1
+00:00:05,048 --> 00:00:12,968
+The dashboard shows live traffic, congestion, signals and totals on one page
+
+2
+00:00:13,048 --> 00:00:22,852
+YOLOv8 detects each vehicle and ByteTrack follows it from frame to frame
+
+3
+00:00:22,932 --> 00:00:31,853
+Each box shows the vehicle type and its estimated speed
+
+4
+00:00:31,933 --> 00:00:39,853
+A box turns red when that vehicle breaks a rule
+
+5
+00:00:39,933 --> 00:00:49,258
+Every vehicle is counted once, when it crosses the dashed line
+
+6
+00:00:49,338 --> 00:00:56,259
+Congestion is Low, Medium or High, decided by a vote over 15 frames
+
+7
+00:00:56,339 --> 00:01:04,997
+Signals run automatically, and an operator can take over
+
+8
+00:01:05,077 --> 00:01:11,382
+One click returns them to automatic. These signals are simulated
+
+9
+00:01:11,462 --> 00:01:18,772
+Totals by direction, average speed, and a three-minute history
+
+10
+00:01:18,852 --> 00:01:25,580
+Vehicles are also counted by type
+
+11
+00:01:25,660 --> 00:01:32,994
+Each violation is saved with a picture, speed and time, ready to export
+
+12
+00:01:33,074 --> 00:01:39,305
+Everything can be changed in the browser, without restarting
+
+13
+00:01:39,385 --> 00:01:49,340
+Choose the model, the level of detail and the vehicle types
+
+14
+00:01:49,420 --> 00:01:53,341
+Calibration lines are drawn over the real camera view
+
+15
+00:01:53,421 --> 00:01:56,742
+Move the counting line
+
+16
+00:01:56,822 --> 00:02:04,139
+Match the horizon and lane width, so pixels become metres
+
+17
+00:02:04,219 --> 00:02:09,968
+Lower the speed limit to 100 km/h and save
+
+18
+00:02:10,048 --> 00:02:20,004
+The new limit and counting line apply immediately
+
+19
+00:02:20,084 --> 00:02:26,395
+Switch to another video. Each one remembers its own calibration
+
+20
+00:02:26,475 --> 00:02:41,395
+An overhead car park: a hard angle, handled by the overhead camera option
+
+21
+00:02:41,475 --> 00:02:56,725
+Four cars cross the line in this clip, and all four are counted
+
+22
+00:02:56,805 --> 00:03:01,726
+The same pages adapt to phones
+
+23
+00:03:01,806 --> 00:03:11,332
+Every control stays within reach on a small screen

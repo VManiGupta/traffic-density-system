@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#151617">
+  <title>System Settings</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23151617'/><path d='M16 4v7M16 13v7M16 22v7' stroke='%23fac83c' stroke-width='4'/></svg>">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <h1 class="brand"><a href="/">Traffic Density<span class="long"> Command Center</span></a></h1>
+  <span class="status" id="status" role="status">Connecting</span>
+  <nav class="nav" aria-label="Pages"><a href="/">Dashboard</a><a href="/settings" aria-current="page">Settings</a></nav>
+</div></header>
+<main class="set" id="form">
+  <section class="panel"><header><h2>Video</h2><p>Switching starts new counts. Each video keeps its own calibration.</p></header>
+    <div class="fields">
+      <div class="vids" id="vids"></div>
+      <div class="f"><label for="file">Upload a video</label><div class="row"><input type="file" id="file" accept="video/*,.mkv,.avi" hidden><button class="btn" type="button" id="btn-file">Choose file</button><span class="small muted" id="up-status">MP4, MOV, MKV, AVI or WebM</span></div></div>
+      <div class="f"><label for="src">Webcam or network camera</label><div class="row" style="flex-wrap:nowrap"><input type="text" id="src" placeholder="0 or rtsp://address/stream" autocapitalize="off" autocomplete="off"><button class="btn" type="button" id="btn-src">Connect</button></div></div>
+    </div></section>
+
+  <section class="panel"><header><h2>Detection</h2><p>If small or distant vehicles are missed, raise the detail or lower the confidence.</p></header>
+    <div class="fields">
+      <div class="two">
+        <div class="f"><label for="model">Model</label><select id="model"></select><p class="small muted" id="model-note">Larger models are more accurate and slower.</p></div>
+        <div class="f"><label for="imgsz">Detail</label><select id="imgsz" data-key="detector.imgsz" data-num><option value="640">Fast (640)</option><option value="960">Balanced (960)</option><option value="1280">Fine (1280)</option></select></div>
+      </div>
+      <div class="f"><label for="conf">Minimum confidence <output></output></label><input type="range" id="conf" data-key="detector.confidence" data-unit="%" data-scale="100" min="0.05" max="0.95" step="0.05"></div>
+      <div class="f"><span class="lab">Vehicles to detect</span><div class="two" style="gap:0 20px" id="classes">
+        <label class="check"><input type="checkbox" value="2"><b>Cars</b></label><label class="check"><input type="checkbox" value="3"><b>Motorcycles</b></label>
+        <label class="check"><input type="checkbox" value="5"><b>Buses</b></label><label class="check"><input type="checkbox" value="7"><b>Trucks</b></label></div></div>
+      <label class="check"><input type="checkbox" data-key="camera.overhead"><span><b>Overhead camera</b><span class="small muted">Turn on when the camera looks straight down. Car roofs confuse the model, so it accepts more shapes as cars. Saved with this video.</span></span></label>
+      <div class="two" style="gap:0 20px"><label class="check"><input type="checkbox" data-key="overlay.labels"><b>Show labels on video</b></label><label class="check"><input type="checkbox" data-key="overlay.trails"><b>Show movement trails</b></label></div>
+    </div></section>
+
+  <section class="panel"><header><h2>Counting and speed</h2><p>Match the lines to the road. Drag sideways on the picture to move the lane ruler. Speeds are estimates and depend on this calibration.</p></header>
+    <div class="fields">
+      <div class="preview" id="preview"><img id="snap" alt="Current camera view with calibration lines"><i id="p-hz" style="--c:#8fd3ff"><span>Horizon</span></i><i id="p-line" style="--c:var(--paint)"><span>Counting line</span></i><i class="w" id="p-lane" style="--c:#ff9ccb"><span>One lane</span></i></div>
+      <div class="f"><label for="line">Counting line <output></output></label><input type="range" id="line" data-cal="line_y_frac" data-unit="% down" data-scale="100" min="0.05" max="0.95" step="0.01"></div>
+      <div class="two">
+        <div class="f"><label for="hz">Horizon <output></output></label><input type="range" id="hz" data-cal="horizon_y_frac" data-unit="%" data-scale="100" min="-3" max="0.7" step="0.005"><p class="small muted">Where the road edges would meet. Negative means above the picture.</p></div>
+        <div class="f"><label for="ref">Lane measuring row <output></output></label><input type="range" id="ref" data-cal="reference_y_frac" data-unit="% down" data-scale="100" min="0.2" max="1" step="0.01"></div>
+        <div class="f"><label for="px">Lane width in picture <output></output></label><input type="range" id="px" data-cal="lane_width_px" data-unit=" px" min="10" max="800" step="1"></div>
+        <div class="f"><label for="lm">Real lane width <output></output></label><input type="range" id="lm" data-cal="lane_width_m" data-unit=" m" min="2" max="5" step="0.05"></div>
+        <div class="f"><label for="zoom">Lens zoom <output></output></label><input type="range" id="zoom" data-cal="zoom" data-unit="×" min="0.4" max="6" step="0.1"><p class="small muted">1× for phones and most cameras. Raise it if speeds look too low.</p></div>
+        <div class="f"><label for="indir">Count as incoming</label><select id="indir" data-key="counting.in_direction"><option value="down">Towards the camera</option><option value="up">Away from the camera</option></select></div>
+      </div>
+    </div></section>
+
+  <section class="panel"><header><h2>Congestion</h2><p>Decided by a vote over recent frames, so one bad frame cannot change it.</p></header>
+    <div class="fields">
+      <div class="two"><div class="f"><label for="low">Low, up to <output></output></label><input type="range" id="low" data-key="density.low_max" data-unit=" vehicles" min="1" max="60" step="1"></div>
+      <div class="f"><label for="high">High, from <output></output></label><input type="range" id="high" data-key="density.high_min" data-unit=" vehicles" min="2" max="100" step="1"></div></div>
+      <div class="f"><label for="win">Frames in the vote <output></output></label><input type="range" id="win" data-key="density.window" data-unit="" min="3" max="120" step="1"></div>
+    </div></section>
+
+  <section class="panel"><header><h2>Violations</h2><p>Each one is saved with a picture of the vehicle.</p></header>
+    <div class="fields">
+      <div class="f"><label for="limit">Speed limit <output></output></label><input type="range" id="limit" data-key="speed_limit_kmph" data-unit=" km/h" min="5" max="200" step="5"></div>
+      <div><label class="check"><input type="checkbox" data-key="violations.overspeed"><span><b>Over speed limit</b></span></label>
+      <label class="check"><input type="checkbox" data-key="violations.wrong_way"><span><b>Wrong way</b></span></label>
+      <label class="check"><input type="checkbox" data-key="violations.red_light"><span><b>Red light</b><span class="small muted">The signals here are simulated. Use this only if the camera watches the junction they control.</span></span></label></div>
+      <div class="f"><label for="flow">Road type</label><select id="flow" data-key="counting.flow_mode"><option value="two_way">Two-way: learn each lane's direction</option><option value="one_way">One-way: all traffic moves as incoming</option></select></div>
+    </div></section>
+
+  <section class="panel"><header><h2>Signals</h2><p>The main road's green is extended by up to 15 seconds when traffic builds up.</p></header>
+    <div class="fields"><div class="two">
+      <div class="f"><label for="ga">Main road green <output></output></label><input type="range" id="ga" data-key="signals.green_a_s" data-unit=" s" min="1" max="120" step="1"></div>
+      <div class="f"><label for="gb">Side road green <output></output></label><input type="range" id="gb" data-key="signals.green_b_s" data-unit=" s" min="1" max="120" step="1"></div>
+      <div class="f"><label for="ye">Yellow <output></output></label><input type="range" id="ye" data-key="signals.yellow_s" data-unit=" s" min="1" max="30" step="1"></div>
+      <div class="f"><label for="fps">Frame rate limit <output></output></label><input type="range" id="fps" data-key="target_fps" data-unit=" fps" min="1" max="60" step="1"></div>
+    </div></div></section>
+</main>
+<div class="save" id="save"><div><p>Unsaved changes</p><button class="btn" type="button" id="btn-undo">Discard</button><button class="btn main" type="button" id="btn-save">Save changes</button></div></div>
+<div id="toast" class="toast" role="status"></div>
+<script src="/static/common.js"></script>
+<script src="/static/settings.js"></script>
+</body>
+</html>

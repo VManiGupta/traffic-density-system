@@ -1,0 +1,23 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Downloaded automatically on first run
+models/
+*.pt
+
+# Local files
+.env
+*.tmp
+*.log
+.DS_Store
+
+# Uploaded videos, except the two demo clips
+uploads/*
+!uploads/highway.mp4
+!uploads/sample.mp4
+# identical copy of uploads/sample.mp4
+/sample.mp4
