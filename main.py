@@ -38,7 +38,8 @@ def main() -> None:
         config.set("source", args.source)
 
     store = SystemStore()
-    pipeline = TrafficPipeline(store, config, config_path=args.config)
+    pipeline = TrafficPipeline(store, config, config_path=args.config,
+                               paused=True)   # waits for the Start button
     pipeline.start()
 
     app = create_app(store, pipeline)

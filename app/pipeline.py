@@ -7,6 +7,7 @@ defensive error handling so one bad frame can never kill the loop.
 Runtime controls (used by the Settings page):
   apply_settings / apply_calibration  - validated live tuning, persisted
   set_source / set_model              - hot-swap video source / detection model
+  set_running                         - stop / continue processing
 """
 import logging
 import threading
@@ -72,12 +73,15 @@ VALID_CLASS_IDS = (2, 3, 5, 7)  # car, motorcycle, bus, truck
 
 
 class TrafficPipeline(threading.Thread):
-    def __init__(self, store, config, config_path=None):
+    def __init__(self, store, config, config_path=None, paused=False):
         super().__init__(daemon=True, name="traffic-pipeline")
         self.store = store
         self.config = config
         self._config_path = config_path
         self._stop_event = threading.Event()
+        self._paused = threading.Event()
+        if paused:
+            self.set_running(False)
 
         self.source = None
         self.engine = None
@@ -119,6 +123,9 @@ class TrafficPipeline(threading.Thread):
         while not self._stop_event.is_set():
             try:
                 self._apply_swaps()
+                if self._paused.is_set():
+                    self._idle()
+                    continue
                 item = self.source.read(self._target_fps)
             except Exception:
                 logger.exception("source read error")
@@ -157,6 +164,28 @@ class TrafficPipeline(threading.Thread):
             self.source.release()
         self.store.set_status(running=False, connected=False)
 
+    def set_running(self, running: bool):
+        """Continue or stop processing. Counts are kept while stopped."""
+        if running:
+            self._paused.clear()
+        else:
+            self._paused.set()
+        self.store.paused = not running
+        return True, "running" if running else "stopped"
+
+    def _idle(self):
+        """Wait while stopped, without reading or analysing video."""
+        if self._last_frame_t is not None:
+            self._last_frame_t = None
+            self._fps = self.store.fps = 0.0
+            # close a live stream so it is not decoded in the background
+            if not self.source.is_file:
+                self.source.release()
+                self.source = VideoSource(self.source.source)
+                if self.ready:
+                    self._reset_tracks()
+        self._stop_event.wait(0.1)
+
     def _use_engine(self, engine):
         self.engine = engine
         self.store.set_mode(engine.mode)
@@ -174,6 +203,7 @@ class TrafficPipeline(threading.Thread):
             if old is not None:
                 old.release()
             self.store.reset_analytics()
+            self.store.clear_frame()
             self.store.source = str(self.config.get("source"))
             self._size = None            # rebuild every per-video module
             if self.engine is not None:

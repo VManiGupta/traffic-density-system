@@ -18,10 +18,11 @@
   <p class="notice" id="notice" role="alert" hidden></p>
   <div class="dash">
     <section class="panel video" aria-label="Live video">
-      <div class="stage" id="stage"><img id="feed" src="/api/video_feed" alt="Road camera with detected vehicles outlined"><p id="stage-msg">Waiting for video</p></div>
+      <div class="stage" id="stage"><img id="feed" alt="Road camera with detected vehicles outlined"><p id="stage-msg">Waiting for video</p></div>
       <div class="bar">
         <span class="grow small muted" id="source">&nbsp;</span>
         <span class="small muted" id="perf"></span>
+        <button class="btn" id="btn-run" type="button" disabled>Start</button>
         <button class="btn" id="btn-full" type="button">Full screen</button>
         <a class="btn" href="/api/snapshot" download="traffic-snapshot.jpg">Save image</a>
       </div>

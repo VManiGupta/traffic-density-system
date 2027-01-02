@@ -29,6 +29,10 @@ class FakePipeline:
     def get_settings(self):
         return dict(self._settings)
 
+    def set_running(self, running):
+        self.store.paused = not running
+        return True, "running" if running else "stopped"
+
     def set_source(self, source):
         source = str(source).strip()
         if not source or len(source) > 500:
@@ -77,6 +81,15 @@ def env():
 def test_health(env):
     client, _ = env
     assert client.get("/health").json() == {"status": "ok"}
+
+
+def test_run_stop_and_continue(env):
+    client, store = env
+    assert client.post("/api/run", json={"running": False}).status_code == 200
+    assert client.get("/api/status").json()["system"]["paused"] is True
+    assert client.post("/api/run", json={"running": True}).status_code == 200
+    assert store.paused is False
+    assert client.post("/api/run", json={"running": "no"}).status_code == 400
 
 
 def test_index_serves_dashboard(env):

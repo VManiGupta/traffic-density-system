@@ -48,7 +48,7 @@ cd traffic_density_system
 python3 -m venv venv
 source venv/bin/activate
 pip install -r requirements.txt
-python main.py                       # http://localhost:8000
+python main.py                       # http://localhost:8000, press Start to run
 python main.py --source road.mp4     # another video
 python main.py --source 0            # webcam
 python main.py --host 0.0.0.0        # also open it from a phone on your Wi-Fi

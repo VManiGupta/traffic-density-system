@@ -5,7 +5,7 @@ const TYPES = [["car", "Cars"], ["motorcycle", "Motorcycles"], ["bus", "Buses"],
 const VIOLATION = { OVERSPEED: "Over speed limit", WRONG_WAY: "Wrong way", RED_LIGHT: "Red light" };
 const cap = (s) => s ? s[0].toUpperCase() + s.slice(1).toLowerCase() : "–";
 let limits = { low_max: 8, high_min: 18 };
-let history_ = [], lastViolations = "", wasConnected = false;
+let history_ = [], lastViolations = "", wasConnected = false, paused = true;
 
 async function loadLimits() {
   const r = await api("/api/settings");
@@ -38,11 +38,15 @@ async function refresh() {
   }
   const s = r.data, sys = s.system;
   showStatus(sys);
-  const live = sys.connected && sys.mode !== "loading";
-  if (live && !wasConnected) $("feed").src = "/api/video_feed?t=" + Date.now();  // resume a dropped stream
-  wasConnected = live;
-  $("stage").classList.toggle("live", live);
-  $("stage-msg").textContent = sys.mode === "loading" ? "Loading the detection model" : "Waiting for video from " + fileName(sys.source);
+  paused = sys.paused;
+  $("btn-run").disabled = false;
+  $("btn-run").textContent = !paused ? "Stop" : s.density_history.length ? "Continue" : "Start";
+  const live = !paused && sys.connected && sys.mode !== "loading";
+  const show = live || (paused && sys.has_frame);   // keep the last picture when stopped
+  if (show && !wasConnected) $("feed").src = "/api/video_feed?t=" + Date.now();  // start or resume the stream
+  wasConnected = show;
+  $("stage").classList.toggle("live", show);
+  $("stage-msg").textContent = sys.mode === "loading" ? "Loading the detection model" : paused ? "Stopped. Press Start to run." : "Waiting for video from " + fileName(sys.source);
   if (sys.frame_size[0]) $("stage").style.aspectRatio = sys.frame_size.join("/");
   $("notice").hidden = sys.mode !== "demo";
   if (sys.mode === "demo") $("notice").textContent = "These vehicles are simulated. Real detection could not start: " + (sys.message || "unknown reason") + ". Run: pip install -r requirements.txt";
@@ -131,6 +135,11 @@ function on(id, url, body, msg) {
     refresh(); refreshViolations();
   });
 }
+$("btn-run").addEventListener("click", async () => {
+  const r = await api("/api/run", { running: paused });
+  if (!r.ok) toast(r.error, true);
+  refresh();
+});
 on("sig-auto", "/api/signal", { mode: "auto" }, "Signals are automatic");
 on("sig-a", "/api/signal", { mode: "manual", A: "GREEN", B: "RED" }, "Main road held on green");
 on("sig-b", "/api/signal", { mode: "manual", A: "RED", B: "GREEN" }, "Side road held on green");

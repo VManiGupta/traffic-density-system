@@ -31,6 +31,7 @@ function showStatus(sys) {
   let text = "Offline", cls = "bad";
   if (sys) {
     if (sys.mode === "loading" || sys.mode === "initialising") [text, cls] = ["Loading model", "warn"];
+    else if (sys.paused) [text, cls] = ["Stopped", "warn"];
     else if (!sys.connected) [text, cls] = ["No video", "bad"];
     else if (sys.mode === "demo") [text, cls] = ["Simulated", "warn"];
     else [text, cls] = ["Live", "ok"];

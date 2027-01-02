@@ -141,6 +141,15 @@ def create_app(store, pipeline) -> FastAPI:
             "size": os.path.getsize(os.path.join(UPLOAD_DIR, n))} for n in names]}
 
     # --------------------------------------------------------- controls
+    @app.post("/api/run")
+    def set_running(payload: Dict[str, Any]):
+        running = payload.get("running")
+        if not isinstance(running, bool):
+            return JSONResponse({"ok": False, "error": "running must be a boolean"},
+                                status_code=400)
+        _ok, msg = pipeline.set_running(running)
+        return {"ok": True, "message": msg}
+
     @app.get("/api/settings")
     def get_settings():
         return pipeline.get_settings()

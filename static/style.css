@@ -54,6 +54,7 @@ main{max-width:1540px;margin:auto;padding:20px}
 .stage p{position:relative;padding:20px;text-align:center}
 .stage.live p{display:none}
 .stage:not(.live) img{opacity:.25}
+.stage img:not([src]){visibility:hidden}
 .stage:fullscreen{aspect-ratio:auto}
 .bar{display:flex;align-items:center;gap:8px 16px;padding:10px 14px;flex-wrap:wrap}
 .bar .grow{margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
