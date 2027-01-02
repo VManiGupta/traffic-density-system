@@ -9,6 +9,7 @@ class SystemStore:
         self._lock = threading.RLock()
         self.started_at = time.time()
         self.running = False
+        self.paused = False      # stopped by the user
         self.connected = False
         self.mode = "initialising"
         self.fps = 0.0
@@ -59,6 +60,10 @@ class SystemStore:
     def get_jpeg(self):
         with self._lock:
             return self._frame
+
+    def clear_frame(self) -> None:
+        with self._lock:
+            self._frame = None
 
     # ---- status -------------------------------------------------------
     def set_status(self, connected=None, running=None, mode=None) -> None:
@@ -160,6 +165,8 @@ class SystemStore:
             return {
                 "system": {
                     "running": self.running,
+                    "paused": self.paused,
+                    "has_frame": self._frame is not None,
                     "connected": self.connected,
                     "mode": self.mode,
                     "message": self.message,
